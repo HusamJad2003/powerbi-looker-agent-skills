@@ -1,15 +1,23 @@
 ---
 name: powerbi-star-schema-dax-and-pbip
-description: Star Schema modeling, DAX measures (CALCULATE/DIVIDE/SELECTEDVALUE), PBIP Git mode & 1 GB/8-refresh caps.
+description: Power BI Star Schema, DAX (CALCULATE, DIVIDE, SELECTEDVALUE), RLS, PBIP Git, 1 GB/8-refresh caps.
 ---
 
-# powerbi-star-schema-dax-and-pbip *(v1.0.0 — Experimental)*
+# Power BI Star Schema, DAX & PBIP
 
-Star Schema modeling, DAX measures (CALCULATE/DIVIDE/SELECTEDVALUE), PBIP Git mode & 1 GB/8-refresh caps.
+Enterprise semantic modeling in Power BI Desktop & Fabric: `1:*` Star Schema, explicit DAX measures, Row-Level Security (`RLS`), `.pbip` + `TMDL` Git workflows, and capacity planning.
 
-## Core Dual-Platform Rules (Microsoft ↔ Google)
-Shared Power BI capacity limits: **`1 GB` compressed dataset / `8` scheduled refreshes/day** (scale via PPU/Fabric `F2-F2048`). Use **`.pbip`** for Git version control. On Google stack, route `>200K`-row datasets through **BigQuery** instead of raw Sheets.
+> **Parent:** [`powerbi-looker-orchestrator`](../powerbi-looker-orchestrator/SKILL.md)
 
-## Official References & Siblings
+## When to Use
+- Designing `Dim*`/`Fact*` Star Schemas, role-playing dates (`USERELATIONSHIP`), and gap-free Calendar tables.
+- Writing DAX measures (`CALCULATE`, `DIVIDE`, `SUMX`, `SELECTEDVALUE`, Time Intelligence, `VAR/RETURN`).
+- Configuring dynamic `RLS`, `PBIP` Git version control, Incremental Refresh, and Pro/PPU/Fabric scaling.
+
+## Hard Guards
+- **ALWAYS:** Disable `Auto date/time`, use **`1:*` single-direction** (`Dim → Fact`), organize measures in `_Measures`, wrap division in **`DIVIDE()`**, commit **`.pbip` (`TMDL`/`PBIR`)** to Git (never binary-only `.pbix`!).
+- **NEVER:** Use bare `/` in KPIs, chain `Bi-directional` filters without cause, drag implicit raw Fact sums into visuals, or exceed **`1 GB`** Pro model size without Incremental Refresh / PPU / Fabric!
+
+## Full Reference & Starter
 - [playbook-and-videos.md](./references/playbook-and-videos.md)
-- Ecosystem Index: [`../../docs/guides/OFFICE_ECOSYSTEM_INDEX.md`](../../docs/guides/OFFICE_ECOSYSTEM_INDEX.md)
+- Starter: [`dax_enterprise_starter.dax`](../../templates/dax_enterprise_starter.dax)

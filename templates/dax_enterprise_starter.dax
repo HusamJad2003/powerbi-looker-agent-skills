@@ -1,0 +1,115 @@
+// =============================================================================
+// powerbi-looker-agent-skills v1.1.0 — Enterprise DAX Measure Starter Kit
+// Paste measure bodies (after `:=`) into your dedicated `_Measures` table.
+// Assumes Star Schema: DimCalendar[Date] (marked), DimProduct, DimCustomer,
+// DimStore, DimSecurityMap[UserEmail], FactSales[Qty, UnitPrice, Discount, Cost].
+// =============================================================================
+
+// --- 01_Core ---
+
+Total Revenue :=
+SUM ( FactSales[NetAmount] )
+
+Gross Sales (Iterator) :=
+SUMX (
+    FactSales,
+    FactSales[Qty] * FactSales[UnitPrice] * ( 1 - FactSales[Discount] )
+)
+
+Total Cost :=
+SUM ( FactSales[TotalCost] )
+
+Gross Profit :=
+[Total Revenue] - [Total Cost]
+
+Gross Margin % :=
+DIVIDE ( [Gross Profit], [Total Revenue], 0 )
+
+Total Orders :=
+DISTINCTCOUNT ( FactSales[OrderID] )
+
+Active Customers :=
+DISTINCTCOUNT ( FactSales[CustomerID] )
+
+Average Order Value :=
+DIVIDE ( [Total Revenue], [Total Orders], 0 )
+
+// --- 02_Time_Intelligence (Requires gap-free marked DimCalendar!) ---
+
+Revenue YTD :=
+TOTALYTD ( [Total Revenue], DimCalendar[Date] )
+
+Revenue LY :=
+CALCULATE (
+    [Total Revenue],
+    SAMEPERIODLASTYEAR ( DimCalendar[Date] )
+)
+
+Revenue PYTD :=
+TOTALYTD ( [Revenue LY], DimCalendar[Date] )
+
+YoY Growth % :=
+VAR Curr = [Total Revenue]
+VAR Prev = [Revenue LY]
+RETURN
+    DIVIDE ( Curr - Prev, Prev, BLANK () )
+
+Revenue Prior Month :=
+CALCULATE (
+    [Total Revenue],
+    DATEADD ( DimCalendar[Date], -1, MONTH )
+)
+
+MoM Growth % :=
+VAR Curr = [Total Revenue]
+VAR Prev = [Revenue Prior Month]
+RETURN
+    DIVIDE ( Curr - Prev, Prev, BLANK () )
+
+Revenue Rolling 3M :=
+CALCULATE (
+    [Total Revenue],
+    DATESINPERIOD ( DimCalendar[Date], MAX ( DimCalendar[Date] ), -3, MONTH )
+)
+
+// --- 03_Share_And_Role_Playing ---
+
+Region Share % :=
+DIVIDE (
+    [Total Revenue],
+    CALCULATE ( [Total Revenue], REMOVEFILTERS ( DimStore[Region] ) ),
+    0
+)
+
+Orders Shipped :=
+CALCULATE (
+    [Total Orders],
+    USERELATIONSHIP ( FactSales[ShipDate], DimCalendar[Date] )
+)
+
+// --- 04_Dynamic_UI_And_KPI_Switcher ---
+
+Selected Metric Value :=
+VAR Choice = SELECTEDVALUE ( DimMetricSelector[MetricName], "Revenue" )
+RETURN
+    SWITCH (
+        Choice,
+        "Revenue",      [Total Revenue],
+        "Gross Profit", [Gross Profit],
+        "Orders",       [Total Orders],
+        "Margin %",     [Gross Margin %],
+        [Total Revenue]
+    )
+
+YoY Variance Badge :=
+VAR g = [YoY Growth %]
+RETURN
+    IF (
+        ISBLANK ( g ),
+        "— N/A vs LY",
+        IF ( g >= 0, "▲ +", "▼ " ) & FORMAT ( g, "0.0%" ) & " vs LY"
+    )
+
+// --- 05_Row_Level_Security (RLS Role Filter Expression) ---
+// Apply inside: Modeling > Manage Roles > [RegionalManager] > DimSecurityMap
+// [UserEmail] = USERPRINCIPALNAME()
