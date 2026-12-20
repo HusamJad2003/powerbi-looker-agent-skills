@@ -28,3 +28,5 @@ cd powerbi-looker-agent-skills
 - [`data/research_catalogs/powerbi-looker-agent-skills_youtube_catalog.csv`](data/research_catalogs/powerbi-looker-agent-skills_youtube_catalog.csv) (`129` videos)
 
 MIT License © 2026 **Husam Jad** · `husam.jad@outlook.com`
+
+> **Guide PDF (EN + AR RTL):** [`docs/powerbi-looker-agent-skills_Guide.pdf`](docs/powerbi-looker-agent-skills_Guide.pdf)
